@@ -84,32 +84,32 @@ export default function StatsPage({ games, sessions, onToast }) {
     const canvas = canvasRef.current;
     if (!canvas) return null;
     const accent =
-      getComputedStyle(document.documentElement).getPropertyValue("--accent-color").trim() || "#8b5cf6";
+      getComputedStyle(document.documentElement).getPropertyValue("--accent-color").trim() || "#C6F24E";
     const ctx = canvas.getContext("2d");
     const { width: W, height: H } = canvas;
 
     ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = "#0b0812";
+    ctx.fillStyle = "#0B0D10";
     ctx.fillRect(0, 0, W, H);
 
     ctx.fillStyle = accent;
     ctx.fillRect(64, 64, 8, H - 128);
 
-    ctx.fillStyle = "#f4f1fa";
+    ctx.fillStyle = "#F4F4F0";
     ctx.font = "700 34px Inter, Segoe UI, sans-serif";
     ctx.fillText("LOBBY", 104, 118);
     ctx.fillStyle = "#b8b0cc";
     ctx.font = "400 20px Inter, Segoe UI, sans-serif";
     ctx.fillText(`${recap.year} recap`, 104, 152);
 
-    ctx.fillStyle = "#f4f1fa";
+    ctx.fillStyle = "#F4F4F0";
     ctx.font = "800 148px Inter, Segoe UI, sans-serif";
     ctx.fillText(String(Math.round(recap.minutes / 60)), 100, 342);
     ctx.fillStyle = "#b8b0cc";
     ctx.font = "500 26px Inter, Segoe UI, sans-serif";
     ctx.fillText("hours played", 106, 388);
 
-    ctx.fillStyle = "#f4f1fa";
+    ctx.fillStyle = "#F4F4F0";
     ctx.font = "600 34px Inter, Segoe UI, sans-serif";
     ctx.fillText(`${recap.gamesPlayed} games played`, 104, 472);
 
@@ -198,8 +198,8 @@ export default function StatsPage({ games, sessions, onToast }) {
                           background:
                             bucket.minutes > 0
                               ? isCurrent
-                                ? "var(--accent)"
-                                : "color-mix(in srgb, var(--accent) 55%, transparent)"
+                                ? "var(--accent-ring)"
+                                : "color-mix(in srgb, var(--accent-ring) 55%, transparent)"
                               : "var(--bg-3)",
                         }}
                       />
@@ -224,7 +224,7 @@ export default function StatsPage({ games, sessions, onToast }) {
           style={{ background: "var(--bg-surface)", border: "1px solid var(--border)" }}
         >
           <div className="mb-3 flex items-center gap-1.5 text-[12px] font-semibold" style={{ color: "var(--tx-1)" }}>
-            <Trophy size={13} style={{ color: "var(--accent)" }} /> Most played
+            <Trophy size={13} style={{ color: "var(--accent-text)" }} /> Most played
           </div>
           {mostPlayed.length === 0 ? (
             <div className="text-[11.5px]" style={{ color: "var(--tx-3)" }}>
@@ -262,7 +262,7 @@ export default function StatsPage({ games, sessions, onToast }) {
           style={{ background: "var(--bg-surface)", border: "1px solid var(--border)" }}
         >
           <div className="mb-1 flex items-center gap-1.5 text-[12px] font-semibold" style={{ color: "var(--tx-1)" }}>
-            <Clock size={13} style={{ color: "var(--accent)" }} /> {recap.year} recap
+            <Clock size={13} style={{ color: "var(--accent-text)" }} /> {recap.year} recap
           </div>
           <div className="text-[11px]" style={{ color: "var(--tx-3)" }}>
             Built from recorded sessions this year.

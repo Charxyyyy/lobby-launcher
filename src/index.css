@@ -4,22 +4,31 @@
    Static defaults live here; themes.js overwrites them on every theme or
    accent change with values derived from the active colour. */
 :root {
-  --bg-0: #08060d;
-  --bg-1: #0e0b16;
-  --bg-2: #15111f;
-  --bg-3: #1d1829;
+  /* brand palette — ink = dark surface, paper = light surface, lime = accent */
+  --ink: #0b0d10;
+  --lime: #c6f24e;
+  --paper: #f4f4f0;
 
-  --border: rgba(167, 139, 250, 0.12);
-  --border-hover: rgba(167, 139, 250, 0.3);
+  --bg-0: var(--ink);
+  --bg-1: #0f1318;
+  --bg-2: #131920;
+  --bg-3: #1a2128;
 
-  --accent: #8b5cf6;
-  --accent-hover: #a78bfa;
-  --accent-deep: #6d28d9;
-  --accent-glow: rgba(139, 92, 246, 0.35);
+  --border: rgba(198, 242, 78, 0.12);
+  --border-hover: rgba(198, 242, 78, 0.3);
 
-  --tx-1: #f4f1fa;
-  --tx-2: #b8b0cc;
-  --tx-3: #7d7592;
+  --accent: var(--lime);
+  --accent-hover: #d3f77c;
+  --accent-deep: #6e8a22;
+  --accent-glow: rgba(198, 242, 78, 0.32);
+  /* text on an accent fill (lime → ink); accent used as text/icon colour */
+  --on-accent: var(--ink);
+  --accent-text: var(--lime);
+  --accent-ring: var(--lime);
+
+  --tx-1: #f4f4f0;
+  --tx-2: #b4bac2;
+  --tx-3: #868e99;
 
   --ok: #34d399;
   --warn: #fbbf24;
@@ -43,14 +52,14 @@
      --bg-tinted    accent-tinted surface for hover / active states
      --border-tinted accent-tinted hairline (--border points at it) */
   --accent-color: var(--accent);
-  --accent-raw: 139 92 246;
-  --accent-hsl: 258 76% 67%;
+  --accent-raw: 198 242 78;
+  --accent-hsl: 75 86% 63%;
   --bg-surface: var(--bg-2);
-  --bg-tinted: #15111f;
-  --border-tinted: rgba(167, 139, 250, 0.14);
+  --bg-tinted: #131920;
+  --border-tinted: rgba(198, 242, 78, 0.14);
   --elev-1: 0 4px 14px -6px rgba(0, 0, 0, 0.6);
   --elev-2: 0 18px 40px -18px rgba(0, 0, 0, 0.85);
-  --scroll-thumb: rgba(167, 139, 250, 0.16);
+  --scroll-thumb: rgba(198, 242, 78, 0.16);
 }
 
 @theme inline {
@@ -197,7 +206,7 @@ body {
   padding: 0 22px;
   border-radius: 12px;
   background: linear-gradient(180deg, var(--accent-hover), var(--accent));
-  color: #fff;
+  color: var(--on-accent);
   font-weight: 700;
   font-size: 13px;
   letter-spacing: 0.04em;
@@ -270,9 +279,9 @@ button:disabled {
   color: var(--tx-3);
 }
 .search-box:focus-within input {
-  border-color: rgb(var(--accent-raw) / 0.6);
+  border-color: var(--accent-ring);
   box-shadow:
-    0 0 0 3px rgb(var(--accent-raw) / 0.2),
+    0 0 0 3px color-mix(in srgb, var(--accent-ring) 22%, transparent),
     var(--elev-1);
 }
 
@@ -333,9 +342,9 @@ input[type="color"] {
 }
 .game-card:focus-visible {
   outline: none;
-  border-color: var(--accent-color);
+  border-color: var(--accent-ring);
   box-shadow:
-    0 0 0 2px var(--accent-color),
+    0 0 0 2px var(--accent-ring),
     var(--elev-2);
 }
 .game-card:active {
@@ -426,7 +435,7 @@ input[type="color"] {
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent-color);
+  outline: 2px solid var(--accent-ring);
   outline-offset: 2px;
   border-radius: 8px;
 }

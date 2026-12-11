@@ -128,7 +128,7 @@ export default function QuickLaunch({ games, favorites = [], onClose, onLaunch }
                         <Star
                           size={11}
                           aria-hidden="true"
-                          style={{ display: "inline", marginRight: 6, fill: "var(--accent)", color: "var(--accent)" }}
+                          style={{ display: "inline", marginRight: 6, fill: "var(--accent-text)", color: "var(--accent-text)" }}
                         />
                       )}
                       {game.name}

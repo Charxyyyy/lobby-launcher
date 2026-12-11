@@ -128,7 +128,7 @@ export default function GameStatusDialog({ game, entry, onPatch, onClose }) {
                     setRating(next);
                     apply({ rating: next });
                   }}
-                  style={{ color: rating >= value ? "var(--accent)" : "var(--tx-3)", padding: 2 }}
+                  style={{ color: rating >= value ? "var(--accent-text)" : "var(--tx-3)", padding: 2 }}
                 >
                   <Star size={17} style={{ fill: rating >= value ? "currentColor" : "transparent" }} />
                 </button>

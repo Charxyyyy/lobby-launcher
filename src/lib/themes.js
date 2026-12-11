@@ -12,15 +12,22 @@
      --border-tinted   the accent-tinted hairline (--border points at it)
    Legacy ids from older settings.json files are accepted by resolveThemeId. */
 
+/* Brand palette. Ink is the dark surface, paper the light one, lime the
+   accent. Lime is a FILL colour: text on it is always ink, and lime is never
+   used as text on a light surface (contrast 1.2:1 there). themes.js derives
+   --on-accent (text on the accent fill) and --accent-text (accent used as
+   text/icon tone) from the live accent so every preset stays readable. */
+export const PALETTE = { ink: "#0B0D10", lime: "#C6F24E", paper: "#F4F4F0" };
+
 export const THEMES = {
   void: {
     name: "Void",
     dark: true,
     vars: {
-      "--tx-1": "#f4f1fa",
-      "--tx-2": "#b8b0cc",
-      "--tx-3": "#7d7592",
-      "--accent": "#8b5cf6",
+      "--tx-1": "#F4F4F0",
+      "--tx-2": "#B4BAC2",
+      "--tx-3": "#868E99",
+      "--accent": "#C6F24E",
       "--wallpaper": "none",
       "--wallpaper-dim": "0",
       "--pane-blur": "14px",
@@ -34,10 +41,10 @@ export const THEMES = {
     name: "Amoled",
     dark: true,
     vars: {
-      "--tx-1": "#f4f1fa",
-      "--tx-2": "#b8b0cc",
-      "--tx-3": "#7d7592",
-      "--accent": "#8b5cf6",
+      "--tx-1": "#F4F4F0",
+      "--tx-2": "#B4BAC2",
+      "--tx-3": "#868E99",
+      "--accent": "#C6F24E",
       "--wallpaper": "none",
       "--wallpaper-dim": "0",
       "--pane-blur": "12px",
@@ -54,7 +61,7 @@ export const THEMES = {
       "--tx-1": "#eef3fb",
       "--tx-2": "#aebbd2",
       "--tx-3": "#6f7d99",
-      "--accent": "#4f7cff",
+      "--accent": "#C6F24E",
       "--wallpaper": "none",
       "--wallpaper-dim": "0",
       "--pane-blur": "14px",
@@ -71,7 +78,7 @@ export const THEMES = {
       "--tx-1": "#f7f4fd",
       "--tx-2": "#c7c0dd",
       "--tx-3": "#8d85a6",
-      "--accent": "#a06bff",
+      "--accent": "#C6F24E",
       "--wallpaper":
         "radial-gradient(900px 600px at 15% 20%, #3b1d75 0%, transparent 55%), radial-gradient(800px 700px at 85% 80%, #123b5c 0%, transparent 60%), linear-gradient(160deg, #17102a, #0a0713)",
       "--wallpaper-dim": "1",
@@ -86,12 +93,13 @@ export const THEMES = {
     name: "Light",
     dark: false,
     vars: {
-      "--bg-1": "rgba(255,255,255,0.82)",
+      "--bg-0": "#F4F4F0", /* paper */
+      "--bg-1": "rgba(255,255,255,0.85)",
       "--bg-2": "#ffffff",
-      "--tx-1": "#0f172a", /* slate-900 */
-      "--tx-2": "#334155", /* slate-700 */
-      "--tx-3": "#64748b", /* slate-500 */
-      "--accent": "#7c3aed",
+      "--tx-1": "#14181C",
+      "--tx-2": "#3F464E",
+      "--tx-3": "#667078",
+      "--accent": "#C6F24E",
       "--wallpaper": "none",
       "--wallpaper-dim": "0",
       "--pane-blur": "16px",
@@ -103,7 +111,41 @@ export const THEMES = {
   },
 };
 
-export const DEFAULT_ACCENT = "#8b5cf6";
+export const DEFAULT_ACCENT = PALETTE.lime;
+
+/* Accents shipped by earlier builds. A settings.json still holding one of
+   them is moved to the brand accent on load, so an upgrade does not keep the
+   old purple. Any other custom accent is left exactly as the user set it. */
+export const LEGACY_DEFAULT_ACCENTS = ["#8b5cf6", "#a78bfa", "#7c3aed", "#a06bff", "#4f7cff"];
+
+export function migrateAccent(accent) {
+  const v = String(accent ?? "").trim().toLowerCase();
+  if (!v) return DEFAULT_ACCENT;
+  return LEGACY_DEFAULT_ACCENTS.includes(v) ? DEFAULT_ACCENT : accent;
+}
+
+/** WCAG relative luminance of a #rrggbb colour (0 = black, 1 = white). */
+function luminance(hex) {
+  const m = /^#?([0-9a-f]{6})$/i.exec(String(hex).trim());
+  if (!m) return 0;
+  const n = parseInt(m[1], 16);
+  const ch = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((c) => {
+    const s = c / 255;
+    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2];
+}
+
+/** Text colour to put ON an accent fill: ink on lime (14.9:1), paper on a
+    dark accent. Picks whichever reads better for the live colour. */
+export function readableInk(hex) {
+  const m = /^#?([0-9a-f]{6})$/i.exec(String(hex).trim());
+  if (!m) return PALETTE.ink;
+  const ink = luminance(PALETTE.ink) + 0.05;
+  const paper = luminance(PALETTE.paper) + 0.05;
+  const l = luminance(hex) + 0.05;
+  return l / ink >= paper / l ? PALETTE.ink : PALETTE.paper;
+}
 
 /* Old ids kept in settings.json by earlier builds. */
 const LEGACY_THEME_IDS = { "void-purple": "void", "midnight-blue": "midnight" };
@@ -157,13 +199,14 @@ const tintSat = (s, factor, min, max) => clamp(Math.round(s * factor), min, max)
 function tintedSurfaces(id, h, s) {
   switch (id) {
     case "void": {
-      const sat = tintSat(s, 0.5, 10, 34);
+      // brand ink ramp — fixed, not hue-derived, so the default preset reads
+      // as #0B0D10 whatever accent is picked
       return {
-        "--bg-0": `hsl(${h} ${sat}% 4%)`,
-        "--bg-1": `hsl(${h} ${sat}% 7%)`,
-        "--bg-2": `hsl(${h} ${sat}% 10%)`,
-        "--bg-3": `hsl(${h} ${sat}% 13%)`,
-        "--bg-tinted": `hsl(${h} ${sat}% 13%)`,
+        "--bg-0": PALETTE.ink,
+        "--bg-1": "#0F1318",
+        "--bg-2": "#131920",
+        "--bg-3": "#1A2128",
+        "--bg-tinted": `color-mix(in srgb, ${PALETTE.lime} 10%, #131920)`,
       };
     }
     case "midnight": {
@@ -198,13 +241,13 @@ function tintedSurfaces(id, h, s) {
     }
     case "light":
     default: {
-      const sat = tintSat(s, 0.5, 18, 45);
+      // brand paper ramp — warm off-white, white panels
       return {
-        "--bg-0": "#f6f7fb", /* slate-50 stays crisp */
-        "--bg-1": "rgba(255,255,255,0.82)",
+        "--bg-0": PALETTE.paper,
+        "--bg-1": "rgba(255,255,255,0.85)",
         "--bg-2": "#ffffff",
-        "--bg-3": `hsl(${h} ${sat}% 94%)`,
-        "--bg-tinted": `hsl(${h} ${sat}% 93%)`,
+        "--bg-3": "#ECECE5",
+        "--bg-tinted": `color-mix(in srgb, ${PALETTE.lime} 22%, ${PALETTE.paper})`,
       };
     }
   }
@@ -234,6 +277,12 @@ export function isDarkTheme(themeId) {
   return THEMES[resolveThemeId(themeId)].dark !== false;
 }
 
+/** Accent used for text and icons: the accent itself on a dark surface,
+    dark olive on a light one (lime text on paper is 1.2:1, unreadable). */
+export function accentTextFor(accent, dark) {
+  return dark ? accent : `color-mix(in srgb, ${accent} 38%, ${PALETTE.ink})`;
+}
+
 export function applyTheme(themeId, accent) {
   const id = resolveThemeId(themeId);
   const theme = THEMES[id];
@@ -258,9 +307,14 @@ export function applyTheme(themeId, accent) {
   root.setProperty("--accent-color", acc);
   root.setProperty("--accent-raw", rgb);
   root.setProperty("--accent-hsl", `${h} ${s}% ${l}%`);
-  root.setProperty("--accent-hover", `color-mix(in srgb, ${acc} 78%, #ffffff 32%)`);
-  root.setProperty("--accent-deep", `color-mix(in srgb, ${acc} 66%, #000000 42%)`);
-  root.setProperty("--accent-glow", `color-mix(in srgb, ${acc} 35%, transparent)`);
+  root.setProperty("--accent-hover", `color-mix(in srgb, ${acc} 82%, #ffffff 18%)`);
+  root.setProperty("--accent-deep", `color-mix(in srgb, ${acc} 66%, ${PALETTE.ink} 42%)`);
+  root.setProperty("--accent-glow", `color-mix(in srgb, ${acc} 32%, transparent)`);
+  // lime is a fill: text on it is ink, and the accent only appears as text on
+  // ink. On a light surface the text/ring tone is a dark olive instead.
+  root.setProperty("--on-accent", readableInk(acc));
+  root.setProperty("--accent-text", accentTextFor(acc, dark));
+  root.setProperty("--accent-ring", dark ? acc : `color-mix(in srgb, ${acc} 45%, ${PALETTE.ink})`);
 
   // 4. preset surfaces derived from the accent hue
   const surfaces = tintedSurfaces(id, h, s);

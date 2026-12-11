@@ -21,7 +21,7 @@
         "resizable": true
       }
     ],      "security": {
-        "csp": "default-src 'self'; img-src 'self' asset://localhost http://asset.localhost https://thumbnails.libretro.com https://cdn.cloudflare.steamstatic.com https://cdn2.unrealengine.com https://steamcdn-a.akamaihd.net https://*.steamstatic.com https://community.akamaihd.net; style-src 'self' 'unsafe-inline'; connect-src 'self' http://localhost:1421; frame-src steam://",
+        "csp": "default-src 'self'; img-src 'self' data: asset://localhost http://asset.localhost https://thumbnails.libretro.com https://cdn.cloudflare.steamstatic.com https://cdn2.unrealengine.com https://steamcdn-a.akamaihd.net https://*.steamstatic.com https://community.akamaihd.net; style-src 'self' 'unsafe-inline'; connect-src 'self' http://localhost:1421; frame-src steam://",
         "assetProtocol": {
           "enable": true,
           "scope": ["**"]

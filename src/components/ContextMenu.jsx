@@ -88,7 +88,7 @@ export default function ContextMenu({ menu, onClose, actions }) {
     >
       {item(<Play size={14} />, "Play", actions.play)}
       {item(
-        <Heart size={14} style={game.favorite ? { fill: "currentColor", color: "var(--accent)" } : undefined} />,
+        <Heart size={14} style={game.favorite ? { fill: "currentColor", color: "var(--accent-text)" } : undefined} />,
         game.favorite ? "Unfavorite" : "Favorite",
         actions.favorite
       )}

@@ -137,7 +137,7 @@ export function ScanButton({ scanning, onClick }) {
       <RefreshCw
         size={13}
         className={scanning ? "animate-spin" : ""}
-        style={{ color: scanning ? "var(--accent-color)" : undefined }}
+        style={{ color: scanning ? "var(--accent-text)" : undefined }}
       />
       {scanning ? "Scanning…" : "Scan for games"}
     </button>

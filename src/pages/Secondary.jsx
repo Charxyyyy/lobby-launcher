@@ -15,7 +15,7 @@ import {
 import { LauncherBadge, LauncherIcon, LABELS } from "../lib/brand.jsx";
 import { EmptyState } from "../components/GameGrid.jsx";
 import { fallbackCover } from "../lib/mock.js";
-import { THEMES, isValidAccent, resolveThemeId, surfacesFor } from "../lib/themes.js";
+import { THEMES, isValidAccent, resolveThemeId, surfacesFor, readableInk } from "../lib/themes.js";
 import {
   steamCoverUrl,
   api,
@@ -327,7 +327,13 @@ function Toggle({ on, onChange, disabled }) {
     >
       <span
         className="absolute top-[2px] h-[16px] w-[16px] rounded-full transition-all"
-        style={{ left: on ? 20 : 3, background: "var(--tx-1)", boxShadow: "0 1px 2px rgba(0,0,0,0.3)" }}
+        style={{
+          left: on ? 20 : 3,
+          /* the knob sits ON the accent fill, so it takes the fill's text
+             colour (ink on lime, paper on a dark accent), not --tx-1 */
+          background: on ? "var(--on-accent)" : "var(--tx-1)",
+          boxShadow: "0 1px 2px rgba(0,0,0,0.3)",
+        }}
       />
     </button>
   );
@@ -369,7 +375,9 @@ function StatusBadge({ st }) {
 const ALL_LAUNCHERS = ["steam", "epic", "gog", "xbox", "battle", "ubisoft", "ea", "rockstar", "wargaming", "riot"];
 const REAL_LAUNCHERS = ["steam", "epic", "ea", "gog", "battle", "ubisoft", "rockstar", "wargaming", "xbox", "riot"];
 
-const ACCENT_PRESETS = ["#8b5cf6", "#a78bfa", "#c026d3", "#f472b6", "#4f7cff", "#22d3ee", "#34d399", "#f59e0b"];
+/* Lime first — it is the brand accent. The rest are alternates, so the field
+   still offers more than one colour. */
+const ACCENT_PRESETS = ["#C6F24E", "#34d399", "#22d3ee", "#4f7cff", "#a78bfa", "#f472b6", "#c026d3", "#f59e0b"];
 
 /* Mini preview of a preset: its accent-derived surfaces (so the thumb shows
    exactly what the theme will look like with the CURRENT accent), a sidebar
@@ -806,15 +814,15 @@ export function SettingsPage({
 
   // Hex draft for the custom accent field: applies live while the typing is
   // a valid colour, and snaps back to the committed accent on blur if not.
-  const [hexDraft, setHexDraft] = useState(settings.accent ?? "#8b5cf6");
+  const [hexDraft, setHexDraft] = useState(settings.accent ?? "#C6F24E");
   useEffect(() => {
-    setHexDraft(settings.accent ?? "#8b5cf6");
+    setHexDraft(settings.accent ?? "#C6F24E");
   }, [settings.accent]);
 
   const commitHex = () => {
     const v = (hexDraft.startsWith("#") ? hexDraft : `#${hexDraft}`).trim();
     if (isValidAccent(v)) onUpdateSettings({ accent: v.toLowerCase() });
-    else setHexDraft(settings.accent ?? "#8b5cf6");
+    else setHexDraft(settings.accent ?? "#C6F24E");
   };
 
   const toggleLauncher = (name) => {
@@ -854,7 +862,7 @@ export function SettingsPage({
               >
                 <ThemeThumb id={id} accent={settings.accent} />
                 {t.name}
-                {active && <Check size={12} style={{ color: "var(--accent-color)" }} />}
+                {active && <Check size={12} style={{ color: "var(--accent-text)" }} />}
               </button>
             );
           })}
@@ -878,7 +886,7 @@ export function SettingsPage({
                     : "inset 0 -2px 4px rgba(0,0,0,0.28)",
                 }}
               >
-                {active && <Check size={13} color="#fff" strokeWidth={3} />}
+                {active && <Check size={13} color={readableInk(c)} strokeWidth={3} />}
               </button>
             );
           })}

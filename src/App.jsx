@@ -41,7 +41,7 @@ const DEMO_PER_LAUNCHER = {
   riot: { id: "demo-riot-valo", name: "VALORANT", launcher: "riot", playedLast: "today", playtimeMin: 90, lastPlayedEpoch: 0, coverArt: "" },
 };
 import { api } from "./lib/api.js";
-import { applyTheme, isDarkTheme, resolveThemeId } from "./lib/themes.js";
+import { applyTheme, isDarkTheme, resolveThemeId, migrateAccent } from "./lib/themes.js";
 import { playedLastFromEpoch } from "./lib/api.js";
 
 const TITLES = { library: "Library", recent: "Recent", downloads: "Downloads", emulators: "Emulators", stats: "Stats", settings: "Settings" };
@@ -59,7 +59,7 @@ export default function App() {
   const [lastScan, setLastScan] = useState(null);
 
   // settings
-  const [settings, setSettings] = useState({ theme: "void", accent: "#8b5cf6", minimizeToTray: true });
+  const [settings, setSettings] = useState({ theme: "void", accent: "#C6F24E", minimizeToTray: true });
   // gate the first paint on the stored settings so a light theme never renders
   // a frame of the default dark one
   const [settingsReady, setSettingsReady] = useState(false);
@@ -228,7 +228,9 @@ export default function App() {
         if (cancelled || !s) return;
         // legacy ids ("void-purple" / "midnight-blue") are migrated here so
         // every consumer can compare against the current preset ids directly
-        const loaded = { ...s, theme: resolveThemeId(s.theme) };
+        // accent: a settings.json still holding an old shipped default moves
+        // to the brand lime, a custom accent is kept as-is
+        const loaded = { ...s, theme: resolveThemeId(s.theme), accent: migrateAccent(s.accent) };
         // every later save starts from this object, so the library keys that
         // arrived with it (favorites, status, sessions) can't be dropped by a
         // settings-only write
@@ -708,7 +710,7 @@ export default function App() {
                           boxShadow: "0 8px 30px -8px var(--accent-glow)",
                         }}
                       >
-                        <RefreshCw size={14} className="animate-spin" style={{ color: "var(--accent-color)" }} />
+                        <RefreshCw size={14} className="animate-spin" style={{ color: "var(--accent-text)" }} />
                         Scanning your libraries…
                       </div>
                     </div>
@@ -954,7 +956,7 @@ export default function App() {
           className="anim-fade-up fixed bottom-5 right-6 z-40 flex items-center gap-2.5 rounded-xl border px-4 py-2.5 text-[12px] text-tx-1"
           style={{ borderColor: "var(--border-hover)", background: "var(--bg-2)", boxShadow: "0 8px 30px -8px var(--accent-glow)" }}
         >
-          <RefreshCw size={13} className="animate-spin" style={{ color: "var(--accent-color)" }} />
+          <RefreshCw size={13} className="animate-spin" style={{ color: "var(--accent-text)" }} />
           Scanning your libraries…
         </div>
       )}

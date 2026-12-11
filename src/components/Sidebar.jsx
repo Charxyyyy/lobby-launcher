@@ -1,8 +1,8 @@
 import { Gamepad2, History, Download, Settings, PanelLeftClose, PanelLeftOpen, Radar, BarChart3, Gamepad } from "lucide-react";
-import lLight from "../assets/logos/lobby-l-light.png";
-import lDark from "../assets/logos/lobby-l-dark.png";
-import bannerDark from "../assets/logos/lobby_banner_dark.png";
-import bannerLight from "../assets/logos/lobby_banner_light.png";
+import markDark from "../assets/brand/lobby-mark-dark.svg";
+import markLight from "../assets/brand/lobby-mark-light.svg";
+import markSmallDark from "../assets/brand/lobby-mark-small-dark.svg";
+import markSmallLight from "../assets/brand/lobby-mark-small-light.svg";
 
 const NAV = [
   { id: "library", label: "Library", icon: Gamepad2 },
@@ -16,15 +16,25 @@ const NAV = [
 // button height (h-10 = 40px) + gap-1 (4px) — the pill's travel distance
 const PITCH = 44;
 
+/* Brand mark: white + lime on a dark theme, ink + lime on a light theme.
+   The wordmark is text so it inherits the theme's primary tone. */
 function Logo({ collapsed, dark }) {
   if (!collapsed) {
     return (
-      <div className="flex h-[76px] items-center px-3 py-2">
+      <div className="flex h-[76px] items-center gap-2.5 px-3 py-2">
         <img
-          src={dark ? bannerLight : bannerDark}
+          src={dark ? markDark : markLight}
           alt="Lobby game launcher"
-          className="block h-full w-full object-contain"
+          width={34}
+          height={34}
+          className="block shrink-0"
         />
+        <span className="flex flex-col leading-none">
+          <span className="text-[17px] font-extrabold tracking-[0.16em] text-tx-1">LOBBY</span>
+          <span className="mt-1 text-[8px] font-semibold uppercase tracking-[0.34em] text-tx-3">
+            Launcher
+          </span>
+        </span>
       </div>
     );
   }
@@ -42,7 +52,7 @@ function Logo({ collapsed, dark }) {
         }}
       >
         <img
-          src={dark ? lLight : lDark}
+          src={dark ? markSmallDark : markSmallLight}
           alt="Lobby"
           width={22}
           height={22}
@@ -112,11 +122,11 @@ export default function Sidebar({
                   active ? "text-tx-1" : "text-tx-2 hover:text-tx-1"
                 }`}
               >
-                <Icon
+                                  <Icon
                   size={18}
                   strokeWidth={2}
                   className="shrink-0"
-                  style={active ? { color: "var(--accent-color)" } : undefined}
+                  style={active ? { color: "var(--accent-text)" } : undefined}
                 />
                 {!collapsed && label}
               </button>
@@ -145,7 +155,7 @@ export default function Sidebar({
             {scanning ? (
               <div className="anim-fade-in" role="status" aria-live="polite">
                 <div className="flex items-center gap-2 text-[11px] font-medium text-tx-1">
-                  <Radar size={13} style={{ color: "var(--accent-color)" }} />
+                  <Radar size={13} style={{ color: "var(--accent-text)" }} />
                   {scanLabel || "Scanning…"}
                 </div>
                 {/* indeterminate bar: animated sweep, not fake progress */}
@@ -186,7 +196,7 @@ export default function Sidebar({
           <Radar
             size={14}
             className="mx-auto animate-spin"
-            style={{ color: "var(--accent-color)" }}
+            style={{ color: "var(--accent-text)" }}
             aria-label="Scanning"
           />
         )}

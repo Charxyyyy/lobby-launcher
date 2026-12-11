@@ -47,7 +47,7 @@ export default function ManualFallback({ launcher, onPick, onSkip, api }) {
         style={{ background: "var(--bg-2)", border: "1px solid var(--border-hover)" }}
       >
         <div className="mb-3 flex items-center gap-2.5">
-          <span style={{ color: "var(--accent)" }}>
+          <span style={{ color: "var(--accent-text)" }}>
             <LauncherIcon launcher={launcher} size={18} />
           </span>
           <h3 className="text-[14px] font-semibold text-tx-1">Couldn't find {name}</h3>
