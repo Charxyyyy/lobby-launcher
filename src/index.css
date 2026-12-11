@@ -1,0 +1,432 @@
+@import "tailwindcss";
+
+/* ================= design tokens =================
+   Static defaults live here; themes.js overwrites them on every theme or
+   accent change with values derived from the active colour. */
+:root {
+  --bg-0: #08060d;
+  --bg-1: #0e0b16;
+  --bg-2: #15111f;
+  --bg-3: #1d1829;
+
+  --border: rgba(167, 139, 250, 0.12);
+  --border-hover: rgba(167, 139, 250, 0.3);
+
+  --accent: #8b5cf6;
+  --accent-hover: #a78bfa;
+  --accent-deep: #6d28d9;
+  --accent-glow: rgba(139, 92, 246, 0.35);
+
+  --tx-1: #f4f1fa;
+  --tx-2: #b8b0cc;
+  --tx-3: #7d7592;
+
+  --ok: #34d399;
+  --warn: #fbbf24;
+  --bad: #f87171;
+
+  /* card size + radius (customization targets) */
+  --card-w: 196px;
+  --card-radius: 16px; /* rounded-2xl */
+  --pane-blur: 14px;
+  --pane-alpha: 72%;
+  --wallpaper: none;
+  --wallpaper-dim: 0;
+
+  /* motion — short, calm, never bouncy */
+  --ease-out: cubic-bezier(0.2, 0.7, 0.3, 1);
+  --ease-glide: cubic-bezier(0.32, 0.72, 0, 1);
+
+  /* ---- accent-derived tokens (recomputed by themes.js) ----
+     --accent-raw   "r g b" channels → rgb(var(--accent-raw) / 0.5)
+     --accent-hsl   "h s% l%"
+     --bg-tinted    accent-tinted surface for hover / active states
+     --border-tinted accent-tinted hairline (--border points at it) */
+  --accent-color: var(--accent);
+  --accent-raw: 139 92 246;
+  --accent-hsl: 258 76% 67%;
+  --bg-surface: var(--bg-2);
+  --bg-tinted: #15111f;
+  --border-tinted: rgba(167, 139, 250, 0.14);
+  --elev-1: 0 4px 14px -6px rgba(0, 0, 0, 0.6);
+  --elev-2: 0 18px 40px -18px rgba(0, 0, 0, 0.85);
+  --scroll-thumb: rgba(167, 139, 250, 0.16);
+}
+
+@theme inline {
+  --color-bg-0: var(--bg-0);
+  --color-bg-1: var(--bg-1);
+  --color-bg-2: var(--bg-2);
+  --color-bg-3: var(--bg-3);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-deep: var(--accent-deep);
+  --color-tx-1: var(--tx-1);
+  --color-tx-2: var(--tx-2);
+  --color-tx-3: var(--tx-3);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-bad: var(--bad);
+  --font-sans: "Inter", "Segoe UI", system-ui, sans-serif;
+}
+
+html {
+  /* the WebView paints white before the first stylesheet applies; painting the
+     base surface up front keeps startup and theme switches free of flashes */
+  background: var(--bg-0);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background:
+    radial-gradient(1000px 560px at -8% -12%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 62%),
+    radial-gradient(760px 500px at 106% 110%, color-mix(in srgb, var(--accent) 7%, transparent), transparent 66%),
+    var(--bg-0);
+  color: var(--tx-1);
+  font-family: var(--font-sans);
+  overflow: hidden;
+  user-select: none;
+  cursor: default;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* native controls (range track, scrollbars, select popups) follow the theme */
+[data-mode="dark"] {
+  color-scheme: dark;
+}
+[data-mode="light"] {
+  color-scheme: light;
+}
+
+/* wallpaper layer (custom themes) */
+#wallpaper {
+  position: fixed;
+  inset: 0;
+  background-image: var(--wallpaper);
+  background-size: cover;
+  background-position: center;
+  opacity: var(--wallpaper-dim);
+  pointer-events: none;
+}
+
+/* ============ theme-aware base (light / dark parity) ============
+   themes.js sets data-mode="light|dark" on <html>, so every surface can
+   switch treatment without a page reload. */
+
+/* Dark: frosted glass, hairline white borders. */
+[data-mode="dark"] .glass {
+  border-color: rgba(255, 255, 255, 0.09);
+}
+
+/* Light: opaque frosted white, slate hairlines, soft elevation. */
+[data-mode="light"] .glass {
+  background: color-mix(in srgb, #ffffff var(--pane-alpha), transparent);
+  border-color: rgba(15, 23, 42, 0.09);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+}
+
+/* Fluid theme / accent switching: colour properties only, so hover
+   transforms and layout animations keep their own timing. */
+:where(body, aside, header, main, section, button, input, select, textarea, .chip, .btn-ghost, .card-rise) {
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease,
+    color 200ms ease,
+    box-shadow 200ms ease;
+}
+
+/* ================= reusable looks ================= */
+@utility glass {
+  background: color-mix(in srgb, var(--bg-1) var(--pane-alpha), transparent);
+  backdrop-filter: blur(var(--pane-blur)) saturate(1.1);
+  -webkit-backdrop-filter: blur(var(--pane-blur)) saturate(1.1);
+  border: 1px solid var(--border);
+}
+
+@utility card-rise {
+  transition:
+    transform 180ms var(--ease-out),
+    box-shadow 180ms ease-out,
+    border-color 180ms ease-out;
+}
+
+@utility chip {
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--tx-3) 34%, transparent);
+  background: color-mix(in srgb, var(--bg-3) 88%, transparent);
+  /* chips sit on the wallpaper, so they keep near-full text contrast in every
+     preset instead of inheriting the dimmer secondary tone */
+  color: color-mix(in srgb, var(--tx-1) 86%, var(--tx-2));
+  font-size: 12px;
+  font-weight: 500;
+  transition: all 160ms var(--ease-out);
+  white-space: nowrap;
+}
+.chip:hover {
+  border-color: var(--border-hover);
+  color: var(--tx-1);
+  background: var(--bg-3);
+}
+.chip:active {
+  transform: translateY(0.5px);
+}
+.chip[data-active="true"] {
+  background: color-mix(in srgb, var(--accent) 18%, var(--bg-2));
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  color: var(--tx-1);
+  box-shadow: 0 0 14px 0 var(--accent-glow);
+}
+
+/* play button */
+@utility btn-play {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 22px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, var(--accent-hover), var(--accent));
+  color: #fff;
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  box-shadow: 0 0 22px 0 var(--accent-glow), 0 6px 18px -6px var(--accent-glow);
+  transition:
+    transform 160ms var(--ease-out),
+    box-shadow 160ms var(--ease-out),
+    filter 160ms var(--ease-out);
+}
+.btn-play:hover:not(:disabled) {
+  box-shadow: 0 0 30px 2px var(--accent-glow), 0 8px 22px -6px var(--accent-glow);
+  /* a 4% brightness lift instead of scaling: keeps the button crisp and
+     avoids a layout-shifting bounce on hover */
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+.btn-play:active:not(:disabled) {
+  transform: translateY(0);
+  filter: brightness(0.97);
+}
+/* Light mode: keep the accent fill solid and crisp instead of neon. */
+[data-mode="light"] .btn-play {
+  box-shadow: 0 6px 16px -10px color-mix(in srgb, var(--accent) 85%, transparent);
+}
+[data-mode="light"] .btn-play:hover:not(:disabled) {
+  box-shadow: 0 10px 22px -10px color-mix(in srgb, var(--accent) 95%, transparent);
+}
+
+@utility btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--bg-2) 85%, transparent);
+  color: var(--tx-2);
+  font-size: 12px;
+  font-weight: 500;
+  transition:
+    border-color 160ms var(--ease-out),
+    background-color 160ms var(--ease-out),
+    color 160ms var(--ease-out),
+    transform 120ms var(--ease-out);
+}
+.btn-ghost:hover:not(:disabled) {
+  border-color: var(--border-hover);
+  color: var(--tx-1);
+  background: var(--bg-3);
+}
+.btn-ghost:active:not(:disabled) {
+  transform: translateY(0.5px);
+}
+
+/* disabled controls read as unavailable, never as a hover target */
+button:disabled {
+  cursor: not-allowed;
+}
+.btn-play:disabled,
+.btn-ghost:disabled {
+  opacity: 0.5;
+  box-shadow: none;
+  transform: none;
+  filter: none;
+}
+
+/* floating search box: accent ring on focus */
+.search-box input::placeholder {
+  color: var(--tx-3);
+}
+.search-box:focus-within input {
+  border-color: rgb(var(--accent-raw) / 0.6);
+  box-shadow:
+    0 0 0 3px rgb(var(--accent-raw) / 0.2),
+    var(--elev-1);
+}
+
+/* inputs */
+input[type="range"] {
+  accent-color: var(--accent);
+  height: 4px;
+}
+input[type="color"] {
+  accent-color: var(--accent);
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--scroll-thumb);
+  border-radius: 6px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--scroll-thumb) 65%, var(--accent));
+  background-clip: content-box;
+}
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* launcher rows in Settings: accent-tinted wash on hover */
+.launcher-row {
+  transition: background-color 160ms ease;
+}
+.launcher-row:hover {
+  background: var(--bg-tinted);
+}
+
+/* ================= game cards ================= */
+/* Restrained hover: gentle lift, soft elevation, accent-tinted hairline.
+   The artwork zooms a little inside the clipped card. No tilt, no glow ring. */
+.game-card {
+  box-shadow: var(--elev-1);
+  transition:
+    transform 190ms var(--ease-out),
+    box-shadow 190ms ease,
+    border-color 190ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .game-card:hover {
+    transform: translateY(-3px);
+    border-color: color-mix(in srgb, var(--accent) 42%, var(--border));
+    box-shadow: var(--elev-2);
+  }
+}
+.game-card:focus-visible {
+  outline: none;
+  border-color: var(--accent-color);
+  box-shadow:
+    0 0 0 2px var(--accent-color),
+    var(--elev-2);
+}
+.game-card:active {
+  transform: translateY(-1px);
+}
+
+/* ================= animations ================= */
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes dialogIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 8px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+@keyframes pulseShimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+.anim-fade-up {
+  animation: fadeUp 240ms ease-out both;
+}
+.anim-fade-in {
+  animation: fadeIn 200ms ease-out both;
+}
+.anim-dialog {
+  animation: dialogIn 220ms var(--ease-out) both;
+}
+.anim-toast {
+  animation: toastIn 200ms var(--ease-out) both;
+}
+
+.skeleton {
+  border-radius: var(--card-radius);
+  border: 1px solid var(--border);
+  background: linear-gradient(
+    100deg,
+    var(--bg-surface) 40%,
+    color-mix(in srgb, var(--bg-3) 70%, var(--accent) 8%) 50%,
+    var(--bg-surface) 60%
+  );
+  background-size: 200% 100%;
+  animation: pulseShimmer 1.4s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 2px;
+  border-radius: 8px;
+}

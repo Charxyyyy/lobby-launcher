@@ -1,0 +1,36 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Lobby",
+  "version": "1.3.1",
+  "identifier": "com.lobby.launcher",
+  "build": {
+    "beforeDevCommand": "",
+    "beforeBuildCommand": "npm run build",
+    "devUrl": "http://localhost:1420",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "Lobby",
+        "width": 1280,
+        "height": 800,
+        "minWidth": 940,
+        "minHeight": 600,
+        "theme": "Dark",
+        "resizable": true
+      }
+    ],      "security": {
+        "csp": "default-src 'self'; img-src 'self' asset://localhost http://asset.localhost https://thumbnails.libretro.com https://cdn.cloudflare.steamstatic.com https://cdn2.unrealengine.com https://steamcdn-a.akamaihd.net https://*.steamstatic.com https://community.akamaihd.net; style-src 'self' 'unsafe-inline'; connect-src 'self' http://localhost:1421; frame-src steam://",
+        "assetProtocol": {
+          "enable": true,
+          "scope": ["**"]
+        }
+      }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "icon": ["icons/icon.ico"]
+  }
+}

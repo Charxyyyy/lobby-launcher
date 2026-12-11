@@ -1,0 +1,33 @@
+# Node / Vite
+node_modules/
+dist/
+vite-dev.log
+devbridge.log
+
+# Rust / Tauri
+src-tauri/target/
+src-tauri/gen/
+
+# Build output and binaries — releases are published, not committed
+*.exe
+*.msi
+*.dmg
+*.AppImage
+*.log
+build-*.log
+tauri-build.log
+
+# Local user data (settings, caches, cover images)
+settings.json
+lobby_data/
+**/lobby_data/
+*.scummvm
+
+# Personal notes with local paths
+Lobby Launcher.txt
+
+# Dev screenshots and scratch captures; only the curated README shots are tracked
+screenshots/*
+!screenshots/release/
+!screenshots/release/*.jpg
+shots/
