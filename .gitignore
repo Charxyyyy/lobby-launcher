@@ -30,4 +30,5 @@ Lobby Launcher.txt
 screenshots/*
 !screenshots/release/
 !screenshots/release/*.jpg
+!screenshots/architecture.jpg
 shots/
