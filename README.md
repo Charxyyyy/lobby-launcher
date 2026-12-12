@@ -39,10 +39,10 @@ Questions, bugs and ideas: [join the Discord](https://discord.gg/z57rZAVhb).
 
 ## Download
 
-Grab version 1.3.1 from the [Releases page](../../releases/latest):
+Grab version 1.0.0 from the [Releases page](../../releases/latest):
 
-- **Installer** — `Lobby_1.3.1_x64-setup.exe`, 3.95 MiB (4,140,136 bytes). Installs per user, adds a Start menu entry.
-- **Portable** — `Lobby_1.3.1_portable_x64.exe`, 12.31 MiB (12,907,520 bytes). One file, no installer; copy it anywhere and run it.
+- **Installer** — `Lobby_1.0.0_x64-setup.exe`, 3.95 MiB (4,142,637 bytes). Installs per user, adds a Start menu entry.
+- **Portable** — `Lobby_1.0.0_portable_x64.exe`, 12.31 MiB (12,907,520 bytes). One file, no installer; copy it anywhere and run it.
 
 Windows 10 or 11, 64-bit. The app uses the WebView2 runtime, which Windows already ships.
 
