@@ -1,10 +1,21 @@
+<img src="src-tauri/icons/128x128.png" alt="Lobby Launcher" width="88" height="88">
+
 # Lobby Launcher
 
-**A free PC library manager.** It reads the games you already own across Steam, Epic, GOG, Battle.net, Ubisoft, Rockstar, Wargaming, Xbox, EA and Riot — plus any manual `.exe` — and puts them on one shelf.
+**A free Windows library manager for PC games.** It reads the games you already own across Steam, Epic, EA, GOG, Battle.net, Ubisoft, Rockstar, Wargaming, Xbox and Riot — plus any manual `.exe` — and puts them on one shelf.
 
-It does not ask for store passwords and does not connect an account. All data stays in `settings.json` on your own PC.
+It needs no account and asks for no store passwords. Your data stays on your own PC.
 
 ![The Lobby library: a dark sidebar, a continue-playing banner and a grid of game covers with launcher badges](screenshots/release/library.jpg)
+
+- One shelf for every launcher, each card carrying its store badge.
+- Play from the card, through the game's own launcher or its `.exe`.
+- Console games too: point it at a ROM folder and it launches your emulator.
+- Favorites, collections, tags, backlog status, stars and notes.
+- Playtime, a weekly chart and a yearly recap, all kept locally.
+- Five themes, any accent colour, card size from 150 to 280 pixels.
+
+**Supported launchers:** Steam, Epic Games, EA, GOG, Battle.net, Ubisoft Connect, Rockstar, Wargaming, Xbox / Microsoft Store, Riot.
 
 ## What it does
 
@@ -14,7 +25,7 @@ It does not ask for store passwords and does not connect an account. All data st
 
 **Console games too.** Point Lobby at a ROM folder per console and it finds the emulator you already installed — 21 presets, from DuckStation and PCSX2 to Dolphin, Ryujinx, mGBA and ScummVM — then launches it full screen with the ROM loaded. Box art is looked up automatically in the [libretro thumbnail database](https://thumbnails.libretro.com/), and art you keep next to the ROM wins over that.
 
-![The Emulators tab: a ScummVM game card with its real box art, the console badge and a ROM folders button](screenshots/release/emulators.jpg)
+![The Emulators tab: a ScummVM game card with its box art, the console badge and a ROM folders button](screenshots/release/emulators.jpg)
 
 **Your own organisation.** Favorites, collections, tags, backlog status (Playing / Finished / Wishlist / Dropped) with 1–5 stars and a note, custom cover images, per-game launch options, hide and restore. Search, filter chips and sorting by name, last played, playtime or when you added it.
 
@@ -26,10 +37,10 @@ It does not ask for store passwords and does not connect an account. All data st
 
 ## Download
 
-Grab the latest build from the [Releases page](../../releases):
+Grab version 1.3.1 from the [Releases page](../../releases/latest):
 
-- **Installer** — `Lobby_x.y.z_x64-setup.exe`. Installs per user, adds a Start menu entry.
-- **Portable** — `Lobby_x.y.z_portable_x64.exe`. One file, no installer; copy it anywhere and run it.
+- **Installer** — `Lobby_1.3.1_x64-setup.exe`. Installs per user, adds a Start menu entry.
+- **Portable** — `Lobby_1.3.1_portable_x64.exe`. One file, no installer; copy it anywhere and run it.
 
 Windows 10 or 11, 64-bit. The app uses the WebView2 runtime, which Windows already ships.
 
@@ -56,15 +67,16 @@ The frontend is React + Vite + Tailwind. The backend is Rust with Tauri 2: one s
 
 ## Where your data lives
 
-Everything is local, in `%APPDATA%\Lobby\`:
+Everything is local, in a `lobby_data` folder next to the Lobby program:
 
 | File | What is in it |
 | --- | --- |
 | `settings.json` | Settings, per-game options, favorites, tags, statuses, tracked playtime, hidden games, ROM folders |
-| `covers\` | Custom cover images you picked |
+| `covers.json`, `images\` | Cover images and your own picks |
 | `rom_covers.json`, `romcovers\` | Cached box-art lookups for console games |
+| `installs.json`, `library_integrations.json` | Install progress and launcher paths |
 
-Delete that folder and Lobby starts clean. Nothing is uploaded anywhere, and there is no account to sign in to.
+With the installer, that is inside the program folder it installs to. With the portable exe, it is beside the exe, so you can move both together. Delete that folder and Lobby starts clean. Nothing is uploaded anywhere, and there is no account to sign in to.
 
 ## FAQ
 
@@ -88,6 +100,7 @@ Delete that folder and Lobby starts clean. Nothing is uploaded anywhere, and the
 - [React](https://react.dev), [Vite](https://vite.dev) and [Tailwind CSS](https://tailwindcss.com) for the interface.
 - [Lucide](https://lucide.dev) for the icons.
 - [libretro-thumbnails](https://github.com/libretro-thumbnails/libretro-thumbnails) for the console box art, and Steam's public CDN for PC cover art.
+- The mark is a shelf with a lime case, drawn in ink `#0B0D10`, lime `#C6F24E` and paper `#F4F4F0`.
 - Every emulator Lobby launches belongs to its own authors. Lobby only starts them.
 
 Lobby Launcher is not affiliated with Valve, Epic Games, EA, GOG, Blizzard, Ubisoft, Rockstar, Wargaming, Microsoft or Riot Games. Game names and artwork belong to their owners.
