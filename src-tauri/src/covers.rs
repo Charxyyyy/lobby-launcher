@@ -64,7 +64,7 @@ fn known_appid(title: &str) -> Option<&'static str> {
 fn client() -> Option<reqwest::blocking::Client> {
     reqwest::blocking::Client::builder()
         .timeout(Duration::from_secs(12))
-        .user_agent("Lobby/1.3.1 (+local launcher)")
+        .user_agent("Lobby/1.0.0 (+local launcher)")
         .build()
         .ok()
 }
