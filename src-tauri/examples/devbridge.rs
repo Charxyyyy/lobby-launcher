@@ -1,6 +1,6 @@
 //! Dev-only bridge (never ships in the app): tiny HTTP server on 127.0.0.1:1421
 //! exposing the same operations as the Tauri commands so the browser-based
-//! preview can show REAL scan data from this PC. Run: cargo run --bin devbridge
+//! preview can show REAL scan data from this PC. Run: cargo run --example devbridge
 
 use std::collections::HashMap;
 use std::fs;
